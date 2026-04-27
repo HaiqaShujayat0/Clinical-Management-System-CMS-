@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">Approve Appointment #{{ appointment.appointment_id }}</h2>
+    <p class="text-muted mb-0" style="font-size:.85rem">Patient: <strong>{{ appointment.patient_name }}</strong> | Reason: {{ appointment.reason }}</p>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <form method="POST" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label" for="date">Date</label>
+                <input id="date" name="date" class="form-control" type="date" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="start_time">Start Time</label>
+                <input id="start_time" name="start_time" class="form-control" type="time" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="end_time">End Time</label>
+                <input id="end_time" name="end_time" class="form-control" type="time" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="consultation_fee">Consultation Fee ($)</label>
+                <input id="consultation_fee" name="consultation_fee" class="form-control" type="number" step="0.01" min="0" placeholder="e.g. 150.00" required />
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Approve & Schedule</button>
+                <a href="{{ url_for('physician_dashboard') }}" class="btn btn-link">Back</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

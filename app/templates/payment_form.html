@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">Billing & Payments</h2>
+    <p class="text-muted mb-0" style="font-size:.85rem">Record payments against patient bills. Bills are auto-generated when appointments are completed.</p>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <form method="POST" class="row g-3">
+            <div class="col-12">
+                <label for="bill_id" class="form-label">Select Bill</label>
+                <select id="bill_id" name="bill_id" class="form-select" required>
+                    <option value="" disabled selected>-- Choose a bill --</option>
+                    {% for bill in bills %}
+                    <option value="{{ bill.bill_id }}"
+                        data-total="{{ bill.total_amount }}"
+                        data-paid="{{ bill.total_paid }}"
+                        data-remaining="{{ bill.outstanding_amount }}"
+                        data-status="{{ bill.status }}">
+                        {{ bill.patient_name }} — Bill #{{ bill.bill_id }} | Total: {{ "%.2f"|format(bill.total_amount) }} | Due: {{ "%.2f"|format(bill.outstanding_amount) }} {% if bill.outstanding_amount <= 0 %}✓ PAID{% elif bill.outstanding_amount < bill.total_amount %}◐ PARTIAL{% else %}✗ UNPAID{% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-12">
+                <div class="alert alert-light border mb-0" id="billSummary">
+                    <div class="row g-2">
+                        <div class="col-md-3"><strong style="font-size:.78rem">Total:</strong> <span id="sumTotal">0.00</span></div>
+                        <div class="col-md-3"><strong style="font-size:.78rem">Paid:</strong> <span id="sumPaid">0.00</span></div>
+                        <div class="col-md-3"><strong style="font-size:.78rem">Remaining:</strong> <span id="sumRemaining" class="text-danger fw-bold">0.00</span></div>
+                        <div class="col-md-3"><strong style="font-size:.78rem">Status:</strong> <span id="sumStatus">-</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label for="amount" class="form-label">Amount</label>
+                <input id="amount" name="amount" type="number" class="form-control" min="1" step="0.01" required />
+                <div class="form-text">Max: <span id="maxPayable">0.00</span></div>
+            </div>
+            <div class="col-md-4">
+                <label for="payment_method" class="form-label">Payment Method</label>
+                <select id="payment_method" name="payment_method" class="form-select" required>
+                    <option value="Cash">Cash</option>
+                    <option value="Card">Card</option>
+                    <option value="Online">Online</option>
+                    <option value="Insurance">Insurance</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="transaction_ref" class="form-label">Transaction Reference</label>
+                <input id="transaction_ref" name="transaction_ref" type="text" class="form-control" maxlength="100" placeholder="CARD-20260420-001" required />
+            </div>
+
+            <div class="col-12">
+                <button id="savePaymentBtn" type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Record Payment</button>
+                <div id="paidNotice" class="form-text text-danger d-none mt-2">This bill is fully paid. Select another bill.</div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+(function () {
+    const sel = document.getElementById("bill_id");
+    const els = {
+        total: document.getElementById("sumTotal"),
+        paid: document.getElementById("sumPaid"),
+        rem: document.getElementById("sumRemaining"),
+        status: document.getElementById("sumStatus"),
+        max: document.getElementById("maxPayable"),
+        amount: document.getElementById("amount"),
+        method: document.getElementById("payment_method"),
+        ref: document.getElementById("transaction_ref"),
+        btn: document.getElementById("savePaymentBtn"),
+        notice: document.getElementById("paidNotice")
+    };
+    function update() {
+        const o = sel.options[sel.selectedIndex];
+        if (!o || !o.value) {
+            els.total.textContent = "0.00";
+            els.paid.textContent = "0.00";
+            els.rem.textContent = "0.00";
+            els.status.textContent = "—";
+            els.max.textContent = "0.00";
+            [els.amount, els.method, els.ref, els.btn].forEach(e => e.disabled = true);
+            els.notice.classList.add("d-none");
+            return;
+        }
+        const r = parseFloat(o.dataset.remaining || "0");
+        els.total.textContent = parseFloat(o.dataset.total || "0").toFixed(2);
+        els.paid.textContent = parseFloat(o.dataset.paid || "0").toFixed(2);
+        els.rem.textContent = r.toFixed(2);
+        els.status.textContent = o.dataset.status || "-";
+        els.max.textContent = r.toFixed(2);
+        els.amount.max = r.toFixed(2);
+        const closed = r <= 0;
+        [els.amount, els.method, els.ref, els.btn].forEach(e => e.disabled = closed);
+        els.notice.classList.toggle("d-none", !closed);
+        if (closed) { els.amount.value = ""; els.ref.value = ""; }
+    }
+    sel.addEventListener("change", update);
+    update();
+})();
+</script>
+{% endblock %}

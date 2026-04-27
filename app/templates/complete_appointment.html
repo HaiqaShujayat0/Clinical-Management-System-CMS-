@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">Complete Appointment #{{ appointment.appointment_id }}</h2>
+    <p class="text-muted mb-0" style="font-size:.85rem">Patient: <strong>{{ appointment.patient_name }}</strong> | Reason: {{ appointment.reason }} | Fee: {{ "%.2f"|format(appointment.consultation_fee) if appointment.consultation_fee else 'N/A' }}</p>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <form method="POST" class="row g-3">
+            <div class="col-12"><h5 class="mb-0"><i class="bi bi-clipboard2-pulse me-2"></i>Medical Record</h5></div>
+            <div class="col-md-6">
+                <label for="diagnosis" class="form-label">Diagnosis</label>
+                <textarea id="diagnosis" name="diagnosis" class="form-control" rows="3" required></textarea>
+            </div>
+            <div class="col-md-6">
+                <label for="symptoms" class="form-label">Symptoms</label>
+                <textarea id="symptoms" name="symptoms" class="form-control" rows="3" required></textarea>
+            </div>
+            <div class="col-md-8">
+                <label for="treatment_plan" class="form-label">Treatment Plan</label>
+                <textarea id="treatment_plan" name="treatment_plan" class="form-control" rows="3" required></textarea>
+            </div>
+            <div class="col-md-4">
+                <label for="follow_up_date" class="form-label">Follow-up Date</label>
+                <input id="follow_up_date" name="follow_up_date" type="date" class="form-control" />
+            </div>
+
+            <div class="col-12"><hr class="divider" /></div>
+            <div class="col-12"><h5 class="mb-0"><i class="bi bi-capsule me-2"></i>Prescription (optional)</h5></div>
+            <div class="col-md-12">
+                <label for="prescription_instructions" class="form-label">Instructions</label>
+                <textarea id="prescription_instructions" name="prescription_instructions" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="col-md-3">
+                <label for="med1_id" class="form-label">Medication 1</label>
+                <select id="med1_id" name="med1_id" class="form-select">
+                    <option value="">-- None --</option>
+                    {% for med in medications %}<option value="{{ med.medication_id }}">{{ med.medication_name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="med1_dosage" class="form-label">Dosage</label>
+                <input id="med1_dosage" name="med1_dosage" class="form-control" placeholder="e.g. 1 tablet" />
+            </div>
+            <div class="col-md-3">
+                <label for="med1_frequency" class="form-label">Frequency</label>
+                <input id="med1_frequency" name="med1_frequency" class="form-control" placeholder="e.g. Twice daily" />
+            </div>
+            <div class="col-md-3">
+                <label for="med1_days" class="form-label">Days</label>
+                <input id="med1_days" name="med1_days" type="number" class="form-control" min="1" placeholder="5" />
+            </div>
+            <div class="col-md-3">
+                <label for="med2_id" class="form-label">Medication 2</label>
+                <select id="med2_id" name="med2_id" class="form-select">
+                    <option value="">-- None --</option>
+                    {% for med in medications %}<option value="{{ med.medication_id }}">{{ med.medication_name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="med2_dosage" class="form-label">Dosage</label>
+                <input id="med2_dosage" name="med2_dosage" class="form-control" placeholder="e.g. 1 tablet" />
+            </div>
+            <div class="col-md-3">
+                <label for="med2_frequency" class="form-label">Frequency</label>
+                <input id="med2_frequency" name="med2_frequency" class="form-control" placeholder="e.g. Once daily" />
+            </div>
+            <div class="col-md-3">
+                <label for="med2_days" class="form-label">Days</label>
+                <input id="med2_days" name="med2_days" type="number" class="form-control" min="1" placeholder="5" />
+            </div>
+
+            <div class="col-12"><hr class="divider" /></div>
+            <div class="col-md-6">
+                <h5 class="mb-2"><i class="bi bi-droplet me-2"></i>Lab Test (optional)</h5>
+                <label for="lab_test_name" class="form-label">Test Name</label>
+                <input id="lab_test_name" name="lab_test_name" type="text" class="form-control" placeholder="e.g. CBC, Lipid Profile" />
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i>Save & Complete</button>
+                <a href="{{ url_for('physician_dashboard') }}" class="btn btn-link">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-4">
+  <h2 class="mb-1">Patient Sign Up</h2>
+  <p class="text-muted mb-0">Create your portal account to view appointments and billing.</p>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="card-body">
+    <form method="POST" class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="first_name">First Name</label>
+        <input class="form-control" id="first_name" name="first_name" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="last_name">Last Name</label>
+        <input class="form-control" id="last_name" name="last_name" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="date_of_birth">Date of Birth</label>
+        <input class="form-control" id="date_of_birth" name="date_of_birth" type="date" min="1900-01-01" required />
+        <small class="text-muted">Cannot be in the future or before 1900</small>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="gender">Gender</label>
+        <select class="form-select" id="gender" name="gender" required>
+          <option value="">Select...</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="email">Email</label>
+        <input class="form-control" id="email" name="email" type="email" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="phone">Phone</label>
+        <input class="form-control" id="phone" name="phone" type="tel" pattern="\d{10,15}" title="10 to 15 digits only, no letters or symbols" placeholder="e.g. 03001234567" required />
+        <small class="text-muted">10–15 digits only</small>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="password">Password</label>
+        <input class="form-control" id="password" name="password" type="password" minlength="6" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="confirm_password">Confirm Password</label>
+        <input class="form-control" id="confirm_password" name="confirm_password" type="password" minlength="6" required />
+      </div>
+      <div class="col-12">
+        <button class="btn btn-primary" type="submit">Create Patient Account</button>
+        <a class="btn btn-link" href="{{ url_for('login') }}">Back to Login</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

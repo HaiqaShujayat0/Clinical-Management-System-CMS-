@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">Book a Checkup</h2>
+    <p class="text-muted mb-0">Select department and doctor. Request will be queued for doctor confirmation.</p>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="department_id">Department</label>
+                <select class="form-select" id="department_id" name="department_id" required>
+                    <option value="">Select a department...</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.department_id }}" {% if selected_department == dept.department_id %}selected{% endif %}>
+                        {{ dept.department_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+                <button type="submit" class="btn btn-outline-primary">Load Doctors</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if selected_department %}
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Available Doctors</h5>
+        <form method="POST" class="row g-3">
+            <input type="hidden" name="department_id" value="{{ selected_department }}" />
+            <div class="col-12">
+                <label class="form-label" for="physician_id">Doctor</label>
+                <select class="form-select" id="physician_id" name="physician_id" required>
+                    <option value="">Select a doctor...</option>
+                    {% for doc in physicians %}
+                    <option value="{{ doc.physician_id }}">
+                        Dr. {{ doc.first_name }} {{ doc.last_name }} - {{ doc.specialization }} ({{ doc.years_experience }} yrs exp)
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-8">
+                <label class="form-label" for="reason">Reason / Complaint</label>
+                <input class="form-control" id="reason" name="reason" placeholder="e.g. Follow-up headache, skin rash, routine checkup" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="preferred_date">Preferred Date (optional)</label>
+                <input class="form-control" id="preferred_date" name="preferred_date" type="date" />
+            </div>
+            <div class="col-12">
+                <button class="btn btn-primary" type="submit">Request Appointment</button>
+                <a class="btn btn-link" href="{{ url_for('patient_dashboard') }}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+

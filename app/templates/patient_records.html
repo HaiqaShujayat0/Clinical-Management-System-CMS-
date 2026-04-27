@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">My Medical Records</h2>
+    <p class="text-muted mb-0" style="font-size:.85rem">View your diagnosis history, prescriptions, and treatment plans.</p>
+</div>
+
+{% for rec in records %}
+<div class="card shadow-sm border-0 mb-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+                <h6 class="mb-1"><i class="bi bi-file-medical me-1 text-primary"></i>{{ rec.reason }}</h6>
+                <small class="text-muted">Dr. {{ rec.physician_name }} | {{ rec.appointment_datetime or rec.created_at }}</small>
+            </div>
+            {% if rec.follow_up_date %}
+            <span class="badge-status badge-scheduled">Follow-up: {{ rec.follow_up_date }}</span>
+            {% endif %}
+        </div>
+        <div class="row g-3 mt-1">
+            <div class="col-md-4">
+                <strong style="font-size:.78rem;color:var(--slate-400)">DIAGNOSIS</strong>
+                <p class="mb-0" style="font-size:.88rem">{{ rec.diagnosis }}</p>
+            </div>
+            <div class="col-md-4">
+                <strong style="font-size:.78rem;color:var(--slate-400)">SYMPTOMS</strong>
+                <p class="mb-0" style="font-size:.88rem">{{ rec.symptoms }}</p>
+            </div>
+            <div class="col-md-4">
+                <strong style="font-size:.78rem;color:var(--slate-400)">TREATMENT PLAN</strong>
+                <p class="mb-0" style="font-size:.88rem">{{ rec.treatment_plan }}</p>
+            </div>
+        </div>
+        {% if prescriptions.get(rec.medical_record_id) %}
+        <hr class="divider" />
+        <strong style="font-size:.78rem;color:var(--slate-400)"><i class="bi bi-capsule me-1"></i>PRESCRIBED MEDICATIONS</strong>
+        <div class="table-responsive mt-2">
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Medication</th><th>Dosage</th><th>Frequency</th><th>Duration</th></tr></thead>
+                <tbody>
+                    {% for p in prescriptions[rec.medical_record_id] %}
+                    <tr>
+                        <td>{{ p.medication_name }}</td>
+                        <td>{{ p.dosage }}</td>
+                        <td>{{ p.frequency }}</td>
+                        <td>{{ p.duration_days }} days</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% else %}
+<div class="card shadow-sm border-0">
+    <div class="card-body text-muted">No medical records found. Records are created when a physician completes your appointment.</div>
+</div>
+{% endfor %}
+{% endblock %}

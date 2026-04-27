@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">Physician Dashboard</h2>
+    <p class="text-muted mb-0" style="font-size:.85rem">Review requests, approve slots with fees, and complete encounters.</p>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <h5 class="card-title mb-3"><i class="bi bi-inbox-fill me-2 text-primary"></i>Incoming Requests (Queued)</h5>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>ID</th><th>Requested</th><th>Patient</th><th>Reason</th><th class="text-end">Actions</th></tr></thead>
+                <tbody>
+                    {% for row in queued_requests %}
+                    <tr>
+                        <td>#{{ row.appointment_id }}</td>
+                        <td>{{ row.requested_at }}</td>
+                        <td>{{ row.patient_name }}</td>
+                        <td>{{ row.reason }}</td>
+                        <td class="text-end">
+                            <div class="action-group justify-content-end">
+                                <a class="btn btn-sm btn-primary" href="{{ url_for('approve_appointment', appointment_id=row.appointment_id) }}">
+                                    <i class="bi bi-check-lg"></i> Approve
+                                </a>
+                                <form method="POST" action="{{ url_for('reject_appointment', appointment_id=row.appointment_id) }}"
+                                    onsubmit="return confirm('Reject this appointment request?')" class="d-inline">
+                                    <button class="btn btn-sm btn-danger"><i class="bi bi-x-lg"></i> Reject</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-muted">No pending requests.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <h5 class="card-title mb-3"><i class="bi bi-calendar2-check me-2 text-success"></i>Managed Appointments</h5>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>ID</th><th>Start</th><th>End</th><th>Patient</th><th>Fee</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+                <tbody>
+                    {% for row in managed_appointments %}
+                    <tr>
+                        <td>#{{ row.appointment_id }}</td>
+                        <td>{{ row.appointment_datetime }}</td>
+                        <td>{{ row.appointment_end_datetime or '-' }}</td>
+                        <td>{{ row.patient_name }}</td>
+                        <td>{{ "%.2f"|format(row.consultation_fee) if row.consultation_fee else '-' }}</td>
+                        <td><span class="badge-status badge-{{ row.status|lower }}">{{ row.status }}</span></td>
+                        <td class="text-end">
+                            {% if row.status == 'Scheduled' %}
+                            <a class="btn btn-sm btn-primary" href="{{ url_for('complete_appointment', appointment_id=row.appointment_id) }}">
+                                <i class="bi bi-clipboard-check"></i> Complete
+                            </a>
+                            {% elif row.status == 'Completed' %}
+                            <span class="text-success" style="font-size:.78rem"><i class="bi bi-check-circle-fill"></i> Done</span>
+                            {% else %}
+                            <span class="text-muted" style="font-size:.78rem">{{ row.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-muted">No appointments.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

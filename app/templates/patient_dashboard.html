@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Patient Dashboard</h2>
+        <p class="text-muted mb-0" style="font-size:.85rem">Track your appointments, billing, and payments.</p>
+    </div>
+    <a href="{{ url_for('patient_book_checkup') }}" class="btn btn-primary btn-sm"><i class="bi bi-calendar-plus me-1"></i>Book a Checkup</a>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <h5 class="card-title mb-3"><i class="bi bi-calendar2-week me-2"></i>My Appointments</h5>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>ID</th><th>Date/Time</th><th>Doctor</th><th>Reason</th><th>Fee</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+                <tbody>
+                    {% for row in appointments %}
+                    <tr>
+                        <td>#{{ row.appointment_id }}</td>
+                        <td>{{ row.appointment_datetime or ('Requested ' ~ row.requested_at) }}</td>
+                        <td>Dr. {{ row.physician_name }}</td>
+                        <td>{{ row.reason }}</td>
+                        <td>{{ "%.2f"|format(row.consultation_fee) if row.consultation_fee else '-' }}</td>
+                        <td><span class="badge-status badge-{{ row.status|lower }}">{{ row.status }}</span></td>
+                        <td class="text-end">
+                            {% if row.status in ['Queued', 'Scheduled'] %}
+                            <form method="POST" action="{{ url_for('patient_cancel_appointment', appointment_id=row.appointment_id) }}"
+                                onsubmit="return confirm('Cancel this appointment?')" class="d-inline">
+                                <button class="btn btn-danger btn-sm"><i class="bi bi-x-lg"></i> Cancel</button>
+                            </form>
+                            {% elif row.status == 'Completed' %}
+                            <a href="{{ url_for('patient_records') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-file-medical"></i> Records</a>
+                            {% else %}
+                            <span class="text-muted" style="font-size:.78rem">{{ row.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-muted">No appointments. <a href="{{ url_for('patient_book_checkup') }}">Book a checkup</a></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <h5 class="card-title mb-3"><i class="bi bi-receipt me-2"></i>My Bills</h5>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Bill #</th><th>Date</th><th>Total</th><th>Paid</th><th>Outstanding</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for row in bills %}
+                    <tr>
+                        <td>#{{ row.bill_id }}</td>
+                        <td>{{ row.bill_date }}</td>
+                        <td>{{ "%.2f"|format(row.total_amount) }}</td>
+                        <td>{{ "%.2f"|format(row.total_paid) }}</td>
+                        <td>{{ "%.2f"|format(row.outstanding_amount) }}</td>
+                        <td><span class="badge-status badge-{{ row.status|lower|replace(' ', '') }}">{{ row.status }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="text-muted">No bills.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <h5 class="card-title mb-3"><i class="bi bi-clock-history me-2"></i>Payment History</h5>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Payment #</th><th>Bill #</th><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th></tr></thead>
+                <tbody>
+                    {% for row in payment_history %}
+                    <tr>
+                        <td>#{{ row.payment_id }}</td>
+                        <td>#{{ row.bill_id }}</td>
+                        <td>{{ row.payment_date }}</td>
+                        <td>{{ "%.2f"|format(row.amount) }}</td>
+                        <td>{{ row.payment_method }}</td>
+                        <td><code style="font-size:.78rem">{{ row.transaction_ref }}</code></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="text-muted">No payments yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

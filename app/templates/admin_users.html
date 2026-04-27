@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">User Accounts</h2>
+    <p class="text-muted mb-0" style="font-size:.85rem">Manage all accounts. Reset passwords or delete users. <strong>Passwords are hashed</strong> — you can only set new ones.</p>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr>
+                    <th>ID</th><th>Name</th><th>Email/Username</th><th>Role</th><th>Status</th><th class="text-end">Actions</th>
+                </tr></thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td>#{{ u.user_id }}</td>
+                        <td>{{ u.full_name }}</td>
+                        <td><code style="font-size:.78rem">{{ u.username }}</code></td>
+                        <td><span class="badge-status badge-{{ 'active' if u.role == 'admin' else 'scheduled' if u.role == 'physician' else 'queued' }}">{{ u.role|title }}</span></td>
+                        <td>
+                            {% if u.is_active %}
+                                <span class="badge-status badge-active">Active</span>
+                            {% else %}
+                                <span class="badge-status badge-pending">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="action-group justify-content-end">
+                                {% if u.role != 'admin' %}
+                                    {% if not u.is_active %}
+                                    <form method="POST" action="{{ url_for('admin_approve_physician', user_id=u.user_id) }}" class="d-inline">
+                                        <button class="btn btn-success btn-sm"><i class="bi bi-check-lg"></i> Approve</button>
+                                    </form>
+                                    {% endif %}
+                                    <button class="btn btn-outline-primary btn-sm" type="button"
+                                        data-bs-toggle="collapse" data-bs-target="#reset-{{ u.user_id }}">
+                                        <i class="bi bi-key"></i> Reset Password
+                                    </button>
+                                    <form method="POST" action="{{ url_for('admin_delete_user', user_id=u.user_id) }}"
+                                        onsubmit="return confirm('Delete {{ u.full_name }} and ALL their data?')" class="d-inline">
+                                        <button class="btn btn-danger btn-sm"><i class="bi bi-trash3"></i></button>
+                                    </form>
+                                {% else %}
+                                    <span class="text-muted" style="font-size:.78rem">System admin</span>
+                                {% endif %}
+                            </div>
+                            {% if u.role != 'admin' %}
+                            <div class="collapse mt-2" id="reset-{{ u.user_id }}">
+                                <form method="POST" action="{{ url_for('admin_reset_password', user_id=u.user_id) }}" class="input-group input-group-sm">
+                                    <input name="new_password" type="text" class="form-control" placeholder="New password (min 6 chars)" minlength="6" required />
+                                    <button class="btn btn-primary btn-sm" type="submit">Set</button>
+                                </form>
+                            </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
