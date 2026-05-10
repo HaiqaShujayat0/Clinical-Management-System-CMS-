@@ -1,6 +1,6 @@
 USE hospital_management;
 
--- Query 1: Aggregation + ORDER BY ASC
+
 SELECT
     d.department_name,
     COUNT(a.appointment_id) AS total_appointments
@@ -11,7 +11,7 @@ WHERE a.status = 'Completed'
 GROUP BY d.department_name
 ORDER BY d.department_name ASC;
 
--- Query 2: CTE + unpaid balances by patient
+
 WITH patient_billing AS (
     SELECT
         pt.patient_id,
@@ -33,7 +33,7 @@ FROM patient_billing
 WHERE (billed_amount - paid_amount) > 0
 ORDER BY patient_name ASC;
 
--- Query 3: SELECT + WHERE + AND
+
 SELECT
     a.appointment_id,
     a.appointment_datetime,
@@ -47,7 +47,7 @@ WHERE a.status = 'Scheduled'
   AND a.appointment_datetime >= '2025-06-01'
 ORDER BY a.appointment_datetime ASC;
 
--- Query 4: UPDATE example
+
 UPDATE appointment
 SET status = 'Completed'
 WHERE status = 'Scheduled'
