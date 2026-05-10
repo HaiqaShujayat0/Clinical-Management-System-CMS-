@@ -1,6 +1,6 @@
 USE hospital_management;
 
--- Successful transaction: create a bill + immediate partial payment
+
 START TRANSACTION;
 
 INSERT INTO bill (patient_id, appointment_id, bill_date, total_amount, status, due_date)
@@ -13,7 +13,7 @@ VALUES (@new_bill_id, CURDATE(), 200.00, 'Card', CONCAT('LIVE-TXN-', @new_bill_i
 
 COMMIT;
 
--- Rolled-back transaction: accidental overcharge update
+
 START TRANSACTION;
 
 UPDATE bill
@@ -24,10 +24,8 @@ UPDATE payment
 SET amount = amount + 500
 WHERE bill_id = 1;
 
--- Decide to cancel due to detected pricing error
 ROLLBACK;
 
--- Verification check after rollback
 SELECT
     b.bill_id,
     b.total_amount,
