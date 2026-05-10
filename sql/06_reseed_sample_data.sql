@@ -1,7 +1,6 @@
--- Re-seed sample doctors and patients (run after clearing data)
+
 USE hospital_management;
 
--- Sample Physicians (password: Doctor@123 for all)
 INSERT INTO physician (department_id, first_name, last_name, email, phone, specialization, license_number, years_experience, created_at)
 VALUES
 (1, 'Ahmed',  'Khan',    'ahmed.khan@hospital.com',    '03001234501', 'Interventional Cardiology', 'LIC-CARD-001', 12, NOW()),
@@ -17,7 +16,7 @@ INSERT INTO app_user (username, password_hash, role, patient_id, physician_id, i
 ('fatima.raza@hospital.com',  SHA2('Doctor@123', 256), 'physician', NULL, 4, TRUE),
 ('ali.hassan@hospital.com',   SHA2('Doctor@123', 256), 'physician', NULL, 5, TRUE);
 
--- Sample Patients (password: Patient@123 for all)
+
 INSERT INTO patient (first_name, last_name, date_of_birth, gender, email, phone, created_at)
 VALUES
 ('Zain',   'Ahmed',   '1990-05-14', 'Male',   'zain.ahmed@gmail.com',   '03211234501', NOW()),
